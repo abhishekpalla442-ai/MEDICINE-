@@ -1,0 +1,1683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medicine Remainder - AI-Powered Dose Reminders</title>
+    <meta name="description" content="India's leading AI-powered medicine reminder service. Scan prescriptions, set schedules, and get automated call alerts in local languages.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <style>
+        /* Modern CSS Reset & Variable Tokens */
+        :root {
+            --bg-primary: #07070a;
+            --bg-secondary: #0d0d14;
+            --bg-card: rgba(255, 255, 255, 0.03);
+            --bg-card-hover: rgba(255, 255, 255, 0.06);
+            --border-color: rgba(255, 255, 255, 0.08);
+            
+            --text-primary: #ffffff;
+            --text-secondary: #9ca3af;
+            --text-muted: #6b7280;
+            
+            --color-primary: #a855f7; /* Electric Purple */
+            --color-secondary: #ec4899; /* Pink Glow */
+            --color-cyan: #06b6d4; /* Neon Cyan */
+            --color-emerald: #10b981; /* Green success */
+            
+            --gradient-primary: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+            --gradient-cyan-blue: linear-gradient(135deg, var(--color-cyan) 0%, #3b82f6 100%);
+            --gradient-card: linear-gradient(180deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.01) 100%);
+            
+            --font-display: 'Outfit', sans-serif;
+            --font-body: 'Inter', sans-serif;
+            
+            --shadow-glow: 0 0 25px rgba(168, 85, 247, 0.3);
+            --shadow-glow-cyan: 0 0 25px rgba(6, 182, 212, 0.3);
+            
+            scroll-behavior: smooth;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: var(--font-body);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* Gradient Glowing Background Blobs */
+        .gradient-blob {
+            position: absolute;
+            width: 500px;
+            height: 500px;
+            border-radius: 50%;
+            z-index: -2;
+            opacity: 0.15;
+            filter: blur(120px);
+            pointer-events: none;
+        }
+        
+        .blob-1 {
+            top: -10%;
+            left: -10%;
+            background: radial-gradient(circle, var(--color-primary) 0%, transparent 70%);
+            animation: float-blob 25s infinite alternate ease-in-out;
+        }
+        
+        .blob-2 {
+            top: 35%;
+            right: -10%;
+            background: radial-gradient(circle, var(--color-cyan) 0%, transparent 70%);
+            animation: float-blob 30s infinite alternate-reverse ease-in-out;
+        }
+        
+        .blob-3 {
+            bottom: 10%;
+            left: 10%;
+            background: radial-gradient(circle, var(--color-secondary) 0%, transparent 70%);
+            animation: float-blob 20s infinite alternate ease-in-out;
+        }
+
+        @keyframes float-blob {
+            0% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(50px, 30px) scale(1.1); }
+            100% { transform: translate(-30px, -50px) scale(0.95); }
+        }
+
+        /* Typography Utilities */
+        h1, h2, h3, h4 {
+            font-family: var(--font-display);
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        p {
+            color: var(--text-secondary);
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+            transition: all 0.3s ease;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-primary);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        /* Glassmorphism Styles */
+        .glass-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            backdrop-filter: blur(16px);
+            border-radius: 24px;
+            padding: 32px;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .glass-card:hover {
+            background: var(--bg-card-hover);
+            border-color: rgba(255, 255, 255, 0.15);
+            transform: translateY(-5px);
+        }
+
+        /* Interactive Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 28px;
+            border-radius: 50px;
+            font-family: var(--font-display);
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            border: none;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--gradient-primary);
+            color: white;
+            box-shadow: 0 4px 20px rgba(168, 85, 247, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(168, 85, 247, 0.6), var(--shadow-glow);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.25);
+            transform: translateY(-2px);
+        }
+
+        /* Floating Action Button (Remainder) */
+        .floating-fab {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: var(--gradient-primary);
+            color: white;
+            padding: 14px 28px;
+            border-radius: 50px;
+            font-family: var(--font-display);
+            font-weight: 600;
+            box-shadow: 0 10px 30px rgba(168, 85, 247, 0.4), 0 0 0 4px rgba(168, 85, 247, 0.2);
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            animation: fab-bounce 3s infinite ease-in-out;
+            transition: all 0.3s ease;
+            border: none;
+        }
+
+        .floating-fab:hover {
+            transform: scale(1.05);
+            box-shadow: 0 15px 35px rgba(168, 85, 247, 0.6), 0 0 0 6px rgba(168, 85, 247, 0.3);
+            animation-play-state: paused;
+        }
+
+        @keyframes fab-bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-12px); }
+        }
+
+        /* Animations for Scroll Reveal */
+        .reveal {
+            opacity: 0;
+            transition: all 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .reveal-up {
+            transform: translateY(50px);
+        }
+
+        .reveal-left {
+            transform: translateX(-50px);
+        }
+
+        .reveal-right {
+            transform: translateX(50px);
+        }
+
+        .reveal-scale {
+            transform: scale(0.9);
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translate(0) scale(1);
+        }
+
+        /* -------------------------------------------------------------
+           SECTIONS
+        ------------------------------------------------------------- */
+        
+        /* Navbar */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 90;
+            background: rgba(7, 7, 10, 0.7);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border-color);
+            transition: all 0.3s ease;
+        }
+
+        header.scrolled {
+            padding: 12px 0;
+            background: rgba(7, 7, 10, 0.9);
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-family: var(--font-display);
+            font-size: 1.5rem;
+            font-weight: 800;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .logo-icon {
+            color: var(--color-primary);
+            filter: drop-shadow(0 2px 8px rgba(168, 85, 247, 0.4));
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 40px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        .nav-links a:hover {
+            color: var(--text-primary);
+        }
+
+        .nav-cta {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        /* Mobile Menu Toggle */
+        .mobile-toggle {
+            display: none;
+            cursor: pointer;
+            color: var(--text-primary);
+        }
+
+        /* Hero Section */
+        .hero {
+            position: relative;
+            padding: 180px 24px 100px 24px;
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1.1fr 0.9fr;
+            align-items: center;
+            gap: 60px;
+            min-height: 90vh;
+        }
+
+        .hero-content {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .hero-badge {
+            align-self: flex-start;
+            background: rgba(168, 85, 247, 0.1);
+            border: 1px solid rgba(168, 85, 247, 0.2);
+            color: var(--color-primary);
+            padding: 6px 16px;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .hero-badge svg {
+            width: 14px;
+            height: 14px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.4; }
+            50% { opacity: 1; }
+        }
+
+        .hero h1 {
+            font-size: 4rem;
+            line-height: 1.1;
+            background: linear-gradient(135deg, #ffffff 30%, #a855f7 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-tagline {
+            font-size: 1.25rem;
+            color: var(--text-secondary);
+            font-weight: 400;
+            max-width: 520px;
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: 16px;
+            margin-top: 10px;
+        }
+
+        .hero-visual {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .hero-image-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 480px;
+            animation: float-img 6s infinite ease-in-out;
+        }
+
+        .hero-image {
+            width: 100%;
+            height: auto;
+            border-radius: 32px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), 0 0 40px rgba(168, 85, 247, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .hero-glow-ring {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 110%;
+            height: 110%;
+            border: 1px dashed rgba(168, 85, 247, 0.2);
+            border-radius: 50%;
+            z-index: -1;
+            animation: rotate-ring 40s linear infinite;
+        }
+
+        @keyframes rotate-ring {
+            from { transform: translate(-50%, -50%) rotate(0deg); }
+            to { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+
+        @keyframes float-img {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        /* Stats Section */
+        .stats-bar {
+            border-top: 1px solid var(--border-color);
+            border-bottom: 1px solid var(--border-color);
+            background: rgba(255, 255, 255, 0.01);
+            padding: 40px 24px;
+            backdrop-filter: blur(10px);
+        }
+
+        .stats-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 40px;
+            text-align: center;
+        }
+
+        .stat-item h3 {
+            font-size: 2.5rem;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 6px;
+        }
+
+        .stat-item p {
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        /* Features Section */
+        .features {
+            padding: 120px 24px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section-header {
+            text-align: center;
+            max-width: 650px;
+            margin: 0 auto 80px auto;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .section-header h2 {
+            font-size: 3rem;
+            line-height: 1.15;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 32px;
+        }
+
+        .feature-card {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-icon-wrapper {
+            width: 60px;
+            height: 60px;
+            border-radius: 16px;
+            background: rgba(168, 85, 247, 0.1);
+            border: 1px solid rgba(168, 85, 247, 0.2);
+            color: var(--color-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .feature-card:hover .feature-icon-wrapper {
+            background: var(--color-primary);
+            color: white;
+            box-shadow: var(--shadow-glow);
+            transform: scale(1.05);
+        }
+
+        .feature-card:nth-child(2):hover .feature-icon-wrapper {
+            background: var(--color-cyan);
+            color: white;
+            box-shadow: var(--shadow-glow-cyan);
+        }
+        .feature-card:nth-child(2) .feature-icon-wrapper {
+            color: var(--color-cyan);
+            background: rgba(6, 182, 212, 0.1);
+            border-color: rgba(6, 182, 212, 0.2);
+        }
+
+        .feature-card h3 {
+            font-size: 1.5rem;
+        }
+
+        /* How It Works Section */
+        .how-it-works {
+            padding: 100px 24px;
+            background: var(--bg-secondary);
+            border-top: 1px solid var(--border-color);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .how-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .steps-flow {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 48px;
+            position: relative;
+            margin-top: 40px;
+        }
+
+        .step-item {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .step-number {
+            font-family: var(--font-display);
+            font-size: 4.5rem;
+            font-weight: 800;
+            line-height: 1;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, transparent 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            position: absolute;
+            top: -30px;
+            left: -10px;
+            z-index: 0;
+        }
+
+        .step-content {
+            position: relative;
+            z-index: 1;
+            padding-top: 30px;
+        }
+
+        .step-content h3 {
+            font-size: 1.35rem;
+            margin-bottom: 10px;
+        }
+
+        /* Pricing Section */
+        .pricing {
+            padding: 120px 24px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .pricing-toggle-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            margin-bottom: 60px;
+        }
+
+        .toggle-label {
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        .toggle-label.active {
+            color: var(--color-primary);
+        }
+
+        .pricing-switch {
+            width: 60px;
+            height: 32px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 30px;
+            padding: 4px;
+            cursor: pointer;
+            position: relative;
+            border: 1px solid var(--border-color);
+            transition: all 0.3s;
+        }
+
+        .pricing-switch::after {
+            content: '';
+            width: 22px;
+            height: 22px;
+            background: white;
+            border-radius: 50%;
+            position: absolute;
+            top: 4px;
+            left: 4px;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .pricing-switch.active {
+            background: var(--color-primary);
+        }
+
+        .pricing-switch.active::after {
+            left: 32px;
+        }
+
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 32px;
+            align-items: stretch;
+        }
+
+        .pricing-card {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            height: 100%;
+        }
+
+        .pricing-card.popular {
+            border-color: var(--color-primary);
+            box-shadow: 0 10px 40px rgba(168, 85, 247, 0.15);
+            background: linear-gradient(180deg, rgba(168, 85, 247, 0.05) 0%, rgba(255, 255, 255, 0.02) 100%);
+        }
+
+        .popular-badge {
+            position: absolute;
+            top: -16px;
+            right: 32px;
+            background: var(--gradient-primary);
+            color: white;
+            padding: 4px 16px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+
+        .plan-header {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+
+        .plan-name {
+            font-size: 1.25rem;
+            color: var(--text-secondary);
+        }
+
+        .plan-price-box {
+            display: flex;
+            align-items: baseline;
+            gap: 6px;
+        }
+
+        .plan-price {
+            font-family: var(--font-display);
+            font-size: 3.5rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+        }
+
+        .plan-period {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+        }
+
+        .plan-features-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-bottom: 40px;
+        }
+
+        .plan-features-list li {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+        }
+
+        .plan-features-list li svg {
+            width: 18px;
+            height: 18px;
+            color: var(--color-emerald);
+            flex-shrink: 0;
+        }
+
+        .pricing-card .btn {
+            width: 100%;
+        }
+
+        /* Footer */
+        footer {
+            border-top: 1px solid var(--border-color);
+            background: #040406;
+            padding: 80px 24px 40px 24px;
+        }
+
+        .footer-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1.5fr repeat(3, 1fr);
+            gap: 60px;
+            margin-bottom: 60px;
+        }
+
+        .footer-brand {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .footer-desc {
+            max-width: 300px;
+        }
+
+        .footer-socials {
+            display: flex;
+            gap: 16px;
+        }
+
+        .social-link {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+        }
+
+        .social-link:hover {
+            background: var(--color-primary);
+            color: white;
+            border-color: var(--color-primary);
+            transform: translateY(-2px);
+        }
+
+        .footer-column {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .footer-column h4 {
+            font-size: 1.1rem;
+            letter-spacing: 0.03em;
+        }
+
+        .footer-links {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .footer-links a {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        .footer-links a:hover {
+            color: var(--text-primary);
+            padding-left: 4px;
+        }
+
+        .footer-bottom {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding-top: 40px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        .footer-legal {
+            display: flex;
+            gap: 24px;
+        }
+
+        /* -------------------------------------------------------------
+           MODAL - SET REMAINDER
+        ------------------------------------------------------------- */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(4, 4, 6, 0.8);
+            backdrop-filter: blur(12px);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.4s ease;
+            padding: 20px;
+        }
+
+        .modal-overlay.open {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .modal-container {
+            width: 100%;
+            max-width: 500px;
+            background: rgba(13, 13, 20, 0.95);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 28px;
+            padding: 40px;
+            position: relative;
+            transform: scale(0.9) translateY(20px);
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), var(--shadow-glow);
+        }
+
+        .modal-overlay.open .modal-container {
+            transform: scale(1) translateY(0);
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 24px;
+            right: 24px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .close-modal:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-primary);
+        }
+
+        .modal-header {
+            margin-bottom: 24px;
+        }
+
+        .modal-header h3 {
+            font-size: 1.75rem;
+            margin-bottom: 8px;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .form-input {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 14px 18px;
+            color: white;
+            font-family: var(--font-body);
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--color-primary);
+            box-shadow: 0 0 10px rgba(168, 85, 247, 0.2);
+            background: rgba(255, 255, 255, 0.07);
+        }
+
+        .medicine-suggestions {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+            flex-wrap: wrap;
+        }
+
+        .suggestion-chip {
+            font-size: 0.75rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            padding: 4px 10px;
+            border-radius: 30px;
+            cursor: pointer;
+            color: var(--text-secondary);
+            transition: all 0.3s;
+        }
+
+        .suggestion-chip:hover {
+            background: rgba(168, 85, 247, 0.15);
+            border-color: var(--color-primary);
+            color: white;
+        }
+
+        .alert-options {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        .alert-option {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-color);
+            padding: 14px;
+            border-radius: 12px;
+            cursor: pointer;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85rem;
+            transition: all 0.3s;
+        }
+
+        .alert-option svg {
+            width: 20px;
+            height: 20px;
+            color: var(--text-secondary);
+        }
+
+        .alert-option.selected {
+            background: rgba(168, 85, 247, 0.1);
+            border-color: var(--color-primary);
+            color: white;
+        }
+
+        .alert-option.selected svg {
+            color: var(--color-primary);
+        }
+
+        .modal-container .btn {
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        /* -------------------------------------------------------------
+           TOAST NOTIFICATIONS
+        ------------------------------------------------------------- */
+        .toast-container {
+            position: fixed;
+            bottom: 30px;
+            left: 30px;
+            z-index: 1001;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .toast {
+            background: rgba(13, 13, 20, 0.95);
+            border-left: 4px solid var(--color-emerald);
+            border-top: 1px solid var(--border-color);
+            border-bottom: 1px solid var(--border-color);
+            border-right: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+            transform: translateX(-120%);
+            animation: toast-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            backdrop-filter: blur(12px);
+            max-width: 400px;
+        }
+
+        .toast.closing {
+            animation: toast-out 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .toast-icon {
+            color: var(--color-emerald);
+            flex-shrink: 0;
+        }
+
+        .toast-content {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .toast-title {
+            font-weight: 700;
+            font-size: 0.95rem;
+            color: white;
+        }
+
+        .toast-message {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        @keyframes toast-in {
+            to { transform: translateX(0); }
+        }
+
+        @keyframes toast-out {
+            to { transform: translateX(-120%); opacity: 0; }
+        }
+
+        /* -------------------------------------------------------------
+           RESPONSIVE BREAKPOINTS
+        ------------------------------------------------------------- */
+        @media (max-width: 1024px) {
+            .hero {
+                grid-template-columns: 1fr;
+                text-align: center;
+                gap: 40px;
+                padding-top: 140px;
+            }
+            .hero-badge {
+                align-self: center;
+            }
+            .hero h1 {
+                font-size: 3.2rem;
+            }
+            .hero-tagline {
+                margin: 0 auto;
+            }
+            .hero-actions {
+                justify-content: center;
+            }
+            .features-grid, .pricing-grid, .steps-flow {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .how-it-works {
+                padding: 80px 24px;
+            }
+            .steps-flow {
+                gap: 32px;
+            }
+            .footer-container {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .nav-links, .nav-cta .btn-secondary {
+                display: none;
+            }
+            .mobile-toggle {
+                display: block;
+            }
+            .features-grid, .pricing-grid, .steps-flow {
+                grid-template-columns: 1fr;
+            }
+            .section-header h2 {
+                font-size: 2.2rem;
+            }
+            .hero h1 {
+                font-size: 2.6rem;
+            }
+            .stats-container {
+                grid-template-columns: 1fr;
+                gap: 24px;
+            }
+            .footer-container {
+                grid-template-columns: 1fr;
+                gap: 40px;
+            }
+            .footer-bottom {
+                flex-direction: column;
+                gap: 20px;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Ambient background glows -->
+    <div class="gradient-blob blob-1"></div>
+    <div class="gradient-blob blob-2"></div>
+    <div class="gradient-blob blob-3"></div>
+
+    <!-- HEADER / NAVIGATION -->
+    <header id="header">
+        <div class="nav-container">
+            <a href="#" class="logo">
+                <i data-lucide="pill" class="logo-icon"></i>
+                <span>Medicine Remainder</span>
+            </a>
+            <ul class="nav-links">
+                <li><a href="#features">Features</a></li>
+                <li><a href="#how">How it Works</a></li>
+                <li><a href="#pricing">Pricing</a></li>
+            </ul>
+            <div class="nav-cta">
+                <a href="#" class="btn btn-secondary">Sign In</a>
+                <button class="btn btn-primary open-remainder-btn">Start Free</button>
+            </div>
+            <div class="mobile-toggle">
+                <i data-lucide="menu"></i>
+            </div>
+        </div>
+    </header>
+
+    <!-- HERO SECTION -->
+    <section class="hero">
+        <div class="hero-content reveal reveal-left">
+            <div class="hero-badge">
+                <i data-lucide="sparkles"></i> AI-Powered Healthcare
+            </div>
+            <h1>Never forget a dose. Track the remainder.</h1>
+            <p class="hero-tagline">
+                Medicine Remainder uses state-of-the-art AI to translate complex prescriptions, sync family logs, and send localized voice call alerts. Because your health's remainder is our responsibility.
+            </p>
+            <div class="hero-actions">
+                <button class="btn btn-primary open-remainder-btn">
+                    Set Remainder <i data-lucide="arrow-right"></i>
+                </button>
+                <a href="#features" class="btn btn-secondary">Explore Features</a>
+            </div>
+        </div>
+        
+        <div class="hero-visual reveal reveal-right">
+            <div class="hero-image-wrapper">
+                <img src="./medicine_reminder_hero.png" alt="Smart Medicine Reminder 3D Visual" class="hero-image">
+                <div class="hero-glow-ring"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- STATS BAR -->
+    <section class="stats-bar">
+        <div class="stats-container">
+            <div class="stat-item">
+                <h3>99.4%</h3>
+                <p>Adherence Rate Secured</p>
+            </div>
+            <div class="stat-item">
+                <h3>10M+</h3>
+                <p>Reminders Dispatched</p>
+            </div>
+            <div class="stat-item">
+                <h3>4.9★</h3>
+                <p>User Adherence Rating</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- FEATURES SECTION -->
+    <section id="features" class="features">
+        <div class="section-header reveal reveal-up">
+            <div class="hero-badge" style="align-self: center;">
+                <i data-lucide="layers"></i> Features
+            </div>
+            <h2>Packed with Smart AI Reminders</h2>
+            <p>We built custom, localized tools to ensure you and your loved ones never skip chronic medications.</p>
+        </div>
+
+        <div class="features-grid">
+            <!-- Feature 1 -->
+            <div class="glass-card feature-card reveal reveal-left">
+                <div class="feature-icon-wrapper">
+                    <i data-lucide="scan-line"></i>
+                </div>
+                <h3>AI Prescription Scanner</h3>
+                <p>Upload a photo of your doctor's handwritten slip. Our custom medical OCR parser instantly extracts medicines, dosages, and timings, scheduling them in seconds.</p>
+            </div>
+
+            <!-- Feature 2 -->
+            <div class="glass-card feature-card reveal reveal-scale" style="transition-delay: 0.1s;">
+                <div class="feature-icon-wrapper">
+                    <i data-lucide="phone-call"></i>
+                </div>
+                <h3>Multilingual Voice Alerts</h3>
+                <p>Missed your app notification? Our system calls your mobile, delivering friendly reminders in Hindi, Tamil, Telugu, Marathi, Bengali, or English to guarantee compliance.</p>
+            </div>
+
+            <!-- Feature 3 -->
+            <div class="glass-card feature-card reveal reveal-right" style="transition-delay: 0.2s;">
+                <div class="feature-icon-wrapper">
+                    <i data-lucide="users"></i>
+                </div>
+                <h3>Parivaar Family Sync</h3>
+                <p>Manage health for parents or kids from afar. Sync profiles and receive priority SMS alerts if a critical medicine like insulin or cardiac dosage is marked as skipped.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- HOW IT WORKS SECTION -->
+    <section id="how" class="how-it-works">
+        <div class="how-container">
+            <div class="section-header reveal reveal-up">
+                <div class="hero-badge" style="align-self: center;">
+                    <i data-lucide="compass"></i> Process
+                </div>
+                <h2>Simple Three-Step Adherence</h2>
+                <p>Start tracking and managing your wellness within two minutes.</p>
+            </div>
+
+            <div class="steps-flow">
+                <div class="step-item reveal reveal-left">
+                    <span class="step-number">01</span>
+                    <div class="step-content">
+                        <h3>Snap or Enter Details</h3>
+                        <p>Upload your doctor's prescriptions or manually log medicines, timelines, and alert preferences.</p>
+                    </div>
+                </div>
+
+                <div class="step-item reveal reveal-scale" style="transition-delay: 0.1s;">
+                    <span class="step-number">02</span>
+                    <div class="step-content">
+                        <h3>AI Optimizes Schedule</h3>
+                        <p>Our intelligent system interprets guidelines, suggesting optimal intervals and preventing pill clash.</p>
+                    </div>
+                </div>
+
+                <div class="step-item reveal reveal-right" style="transition-delay: 0.2s;">
+                    <span class="step-number">03</span>
+                    <div class="step-content">
+                        <h3>Receive Timely Ring</h3>
+                        <p>Relax as alerts, WhatsApp messages, and phone calls guide you. Build a streak and improve your longevity.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PRICING SECTION -->
+    <section id="pricing" class="pricing">
+        <div class="section-header reveal reveal-up">
+            <div class="hero-badge" style="align-self: center;">
+                <i data-lucide="credit-card"></i> Pricing
+            </div>
+            <h2>Flexible Pricing for Every Home</h2>
+            <p>Upgrade to Pro for AI Prescription extraction and reliable Voice Call backups.</p>
+        </div>
+
+        <!-- Billing Toggle -->
+        <div class="pricing-toggle-container reveal reveal-scale">
+            <span class="toggle-label active" id="monthly-label">Monthly</span>
+            <div class="pricing-switch" id="billing-switch"></div>
+            <span class="toggle-label" id="annual-label">Annual (Save 30%)</span>
+        </div>
+
+        <div class="pricing-grid">
+            <!-- Free Plan -->
+            <div class="glass-card pricing-card reveal reveal-left">
+                <div class="plan-header">
+                    <span class="plan-name">Nirmal (Free)</span>
+                    <div class="plan-price-box">
+                        <span class="plan-price" id="price-free">₹0</span>
+                        <span class="plan-period">/ month</span>
+                    </div>
+                    <p>Basic tracking for individuals starting their journey.</p>
+                </div>
+                <ul class="plan-features-list">
+                    <li><i data-lucide="check"></i> 3 Active Reminders</li>
+                    <li><i data-lucide="check"></i> Mobile App Push Notifications</li>
+                    <li><i data-lucide="check"></i> Manual Prescription Setup</li>
+                    <li style="color: var(--text-muted); text-decoration: line-through;"><i data-lucide="x" style="color: var(--text-muted)"></i> Multilingual Voice Alerts</li>
+                    <li style="color: var(--text-muted); text-decoration: line-through;"><i data-lucide="x" style="color: var(--text-muted)"></i> Family Dashboard Sync</li>
+                </ul>
+                <button class="btn btn-secondary open-remainder-btn">Get Started</button>
+            </div>
+
+            <!-- Pro Plan -->
+            <div class="glass-card pricing-card popular reveal reveal-scale">
+                <span class="popular-badge">Most Popular</span>
+                <div class="plan-header">
+                    <span class="plan-name">Sanjeevani Pro</span>
+                    <div class="plan-price-box">
+                        <span class="plan-price" id="price-pro">₹149</span>
+                        <span class="plan-period">/ month</span>
+                    </div>
+                    <p>AI integrations and complete notifications shield.</p>
+                </div>
+                <ul class="plan-features-list">
+                    <li><i data-lucide="check"></i> Unlimited Reminders</li>
+                    <li><i data-lucide="check"></i> AI Prescription Scanning (OCR)</li>
+                    <li><i data-lucide="check"></i> WhatsApp Reminder Sync</li>
+                    <li><i data-lucide="check"></i> 25 Multilingual Phone Calls / Mo</li>
+                    <li><i data-lucide="check"></i> Custom Alarm Tones</li>
+                </ul>
+                <button class="btn btn-primary open-remainder-btn">Try Pro Free</button>
+            </div>
+
+            <!-- Family Plan -->
+            <div class="glass-card pricing-card reveal reveal-right">
+                <div class="plan-header">
+                    <span class="plan-name">Parivaar Sync</span>
+                    <div class="plan-price-box">
+                        <span class="plan-price" id="price-family">₹399</span>
+                        <span class="plan-period">/ month</span>
+                    </div>
+                    <p>Complete family package with emergency calling options.</p>
+                </div>
+                <ul class="plan-features-list">
+                    <li><i data-lucide="check"></i> Up to 5 Family Accounts</li>
+                    <li><i data-lucide="check"></i> Dedicated Shared Dashboard</li>
+                    <li><i data-lucide="check"></i> Unlimited AI Script Scans</li>
+                    <li><i data-lucide="check"></i> 100 Multilingual Phone Calls / Mo</li>
+                    <li><i data-lucide="check"></i> Automated Family SMS Fallbacks</li>
+                </ul>
+                <button class="btn btn-secondary open-remainder-btn">Get Family Pack</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="footer-container">
+            <div class="footer-brand">
+                <a href="#" class="logo">
+                    <i data-lucide="pill" class="logo-icon"></i>
+                    <span>Medicine Remainder</span>
+                </a>
+                <p class="footer-desc">Your intelligent pill planner designed to bridge the gap between diagnosis and recovery. Driven by AI and built for caring households.</p>
+                <div class="footer-socials">
+                    <a href="#" class="social-link"><i data-lucide="twitter"></i></a>
+                    <a href="#" class="social-link"><i data-lucide="linkedin"></i></a>
+                    <a href="#" class="social-link"><i data-lucide="instagram"></i></a>
+                </div>
+            </div>
+            
+            <div class="footer-column">
+                <h4>Product</h4>
+                <ul class="footer-links">
+                    <li><a href="#features">Features</a></li>
+                    <li><a href="#how">Adherence Model</a></li>
+                    <li><a href="#pricing">Pricing Plans</a></li>
+                    <li><a href="#">Security & Privacy</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-column">
+                <h4>Company</h4>
+                <ul class="footer-links">
+                    <li><a href="#">About Us</a></li>
+                    <li><a href="#">Careers</a></li>
+                    <li><a href="#">Press Kit</a></li>
+                    <li><a href="#">Contact Us</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-column">
+                <h4>Resources</h4>
+                <ul class="footer-links">
+                    <li><a href="#">Health Blog</a></li>
+                    <li><a href="#">Integrations API</a></li>
+                    <li><a href="#">User Guidebook</a></li>
+                    <li><a href="#">Support Desk</a></li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <p>&copy; 2026 Medicine Remainder Inc. All rights reserved.</p>
+            <div class="footer-legal">
+                <a href="#">Privacy Policy</a>
+                <a href="#">Terms of Service</a>
+                <a href="#">GDPR & HIPAA Compliance</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- FLOATING ACTION BUTTON (REMAINDER) -->
+    <button class="floating-fab" id="fab-remainder">
+        <i data-lucide="clock"></i>
+        <span>Set Remainder</span>
+    </button>
+
+    <!-- REMINDER SETTINGS MODAL -->
+    <div class="modal-overlay" id="remainder-modal">
+        <div class="modal-container">
+            <button class="close-modal" id="close-modal">
+                <i data-lucide="x"></i>
+            </button>
+            <div class="modal-header">
+                <h3>Schedule a Remainder</h3>
+                <p>Tell the AI what you need to take and when. We'll handle the rest.</p>
+            </div>
+            <form id="remainder-form" onsubmit="handleFormSubmit(event)">
+                <div class="form-group">
+                    <label class="form-label" for="med-name">Medicine Name</label>
+                    <input type="text" id="med-name" class="form-input" placeholder="e.g. Paracetamol, Metformin" required>
+                    <div class="medicine-suggestions">
+                        <span class="suggestion-chip">Paracetamol</span>
+                        <span class="suggestion-chip">Metformin</span>
+                        <span class="suggestion-chip">Pantocid</span>
+                        <span class="suggestion-chip">Amoxicillin</span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="med-time">Reminder Time</label>
+                    <input type="time" id="med-time" class="form-input" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Alert Mode</label>
+                    <div class="alert-options">
+                        <div class="alert-option selected" data-value="Push Notification">
+                            <i data-lucide="bell"></i>
+                            <span>Push</span>
+                        </div>
+                        <div class="alert-option" data-value="WhatsApp Alert">
+                            <i data-lucide="message-square"></i>
+                            <span>WhatsApp</span>
+                        </div>
+                        <div class="alert-option" data-value="Voice Call">
+                            <i data-lucide="phone"></i>
+                            <span>Voice Call</span>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary">Activate Remainder</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION CONTAINER -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // Initialize Lucide Icons
+        lucide.createIcons();
+
+        // Header Scroll Shadow
+        const header = document.getElementById('header');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                header.classList.add('scrolled');
+            } else {
+                header.classList.remove('scrolled');
+            }
+        });
+
+        // Intersection Observer for Scroll Reveals
+        const revealElements = document.querySelectorAll('.reveal');
+        const revealObserver = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                    observer.unobserve(entry.target); // Reveal once
+                }
+            });
+        }, {
+            threshold: 0.15,
+            rootMargin: '0px 0px -50px 0px'
+        });
+
+        revealElements.forEach(element => {
+            revealObserver.observe(element);
+        });
+
+        // Pricing Billing Toggle
+        const billingSwitch = document.getElementById('billing-switch');
+        const monthlyLabel = document.getElementById('monthly-label');
+        const annualLabel = document.getElementById('annual-label');
+        
+        const pricePro = document.getElementById('price-pro');
+        const priceFamily = document.getElementById('price-family');
+
+        let isAnnual = false;
+
+        function updatePricing() {
+            if (isAnnual) {
+                // Annual prices (approx 30% discount calculated monthly)
+                pricePro.textContent = '₹99';
+                priceFamily.textContent = '₹279';
+                billingSwitch.classList.add('active');
+                annualLabel.classList.add('active');
+                monthlyLabel.classList.remove('active');
+            } else {
+                // Monthly prices
+                pricePro.textContent = '₹149';
+                priceFamily.textContent = '₹399';
+                billingSwitch.classList.remove('active');
+                annualLabel.classList.remove('active');
+                monthlyLabel.classList.add('active');
+            }
+            // Add a small scale-up animation to the prices on update
+            const prices = [pricePro, priceFamily];
+            prices.forEach(p => {
+                p.style.transform = 'scale(1.1)';
+                setTimeout(() => {
+                    p.style.transform = 'scale(1)';
+                }, 150);
+            });
+        }
+
+        billingSwitch.addEventListener('click', () => {
+            isAnnual = !isAnnual;
+            updatePricing();
+        });
+
+        monthlyLabel.addEventListener('click', () => {
+            isAnnual = false;
+            updatePricing();
+        });
+
+        annualLabel.addEventListener('click', () => {
+            isAnnual = true;
+            updatePricing();
+        });
+
+        // Modal Logic
+        const modal = document.getElementById('remainder-modal');
+        const closeBtn = document.getElementById('close-modal');
+        const triggerBtns = document.querySelectorAll('.open-remainder-btn, #fab-remainder');
+
+        function openModal() {
+            modal.classList.add('open');
+            // Populate the default time with current time + 1 hour for convenience
+            const now = new Date();
+            now.setHours(now.getHours() + 1);
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            document.getElementById('med-time').value = `${hours}:${minutes}`;
+        }
+
+        function closeModal() {
+            modal.classList.remove('open');
+        }
+
+        triggerBtns.forEach(btn => {
+            btn.addEventListener('click', openModal);
+        });
+
+        closeBtn.addEventListener('click', closeModal);
+
+        // Modal backdrop click close
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                closeModal();
+            }
+        });
+
+        // Form Suggestion Chips
+        const suggestionChips = document.querySelectorAll('.suggestion-chip');
+        const medNameInput = document.getElementById('med-name');
+
+        suggestionChips.forEach(chip => {
+            chip.addEventListener('click', () => {
+                medNameInput.value = chip.textContent;
+            });
+        });
+
+        // Alert Option Selector
+        const alertOptions = document.querySelectorAll('.alert-option');
+        let selectedAlertMode = 'Push Notification';
+
+        alertOptions.forEach(option => {
+            option.addEventListener('click', () => {
+                alertOptions.forEach(opt => opt.classList.remove('selected'));
+                option.classList.add('selected');
+                selectedAlertMode = option.getAttribute('data-value');
+            });
+        });
+
+        // Custom Toast Notifications
+        const toastContainer = document.getElementById('toast-container');
+
+        function showToast(medicine, time, mode) {
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            
+            // Format time slightly nicely
+            const [hours, minutes] = time.split(':');
+            const ampm = hours >= 12 ? 'PM' : 'AM';
+            const formattedHours = hours % 12 || 12;
+            const timeStr = `${formattedHours}:${minutes} ${ampm}`;
+
+            toast.innerHTML = `
+                <i data-lucide="check-circle-2" class="toast-icon"></i>
+                <div class="toast-content">
+                    <span class="toast-title">Remainder Confirmed! 💊</span>
+                    <span class="toast-message">${medicine} scheduled for ${timeStr} via ${mode}.</span>
+                </div>
+            `;
+            
+            toastContainer.appendChild(toast);
+            lucide.createIcons(); // Initialize the icon in new element
+
+            // Remove toast after 4 seconds
+            setTimeout(() => {
+                toast.classList.add('closing');
+                toast.addEventListener('animationend', () => {
+                    toast.remove();
+                });
+            }, 4000);
+        }
+
+        // Form Submission
+        function handleFormSubmit(event) {
+            event.preventDefault();
+            const medName = medNameInput.value;
+            const medTime = document.getElementById('med-time').value;
+            
+            closeModal();
+            showToast(medName, medTime, selectedAlertMode);
+            
+            // Reset form
+            event.target.reset();
+            alertOptions.forEach(opt => opt.classList.remove('selected'));
+            alertOptions[0].classList.add('selected'); // reset to first option
+            selectedAlertMode = 'Push Notification';
+        }
+    </script>
+</body>
+</html>
